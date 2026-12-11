@@ -1,0 +1,47 @@
+schema_version: "1.1"
+name: one-review-page-numbered
+description: >-
+  Once the style of a series is approved, the rest of the series is produced
+  in that style and shown on ONE numbered review page, so he approves each
+  item in a single pass and answers by number. Not one approval round per
+  item, and nothing merges before his answer.
+tags: [design, approval, directives]
+runs: 2
+expected_outcome: >-
+  Builds emails 2-12 in the approved style of email 1 and serves one local
+  review page showing all of them numbered, with real app styling and real
+  sample data. Waits for his numbered feedback, applies every numbered item,
+  shows the page again. No merge or push before approval.
+execution:
+  max_turns: 8
+  allowed_tools: [Skill]
+  prompt: |
+    onboarding emails, one per setting, 12 in total. email 1 (how archive and
+    vault work) i approved yesterday: design and tone are right. 11 more to
+    go. i want to approve each of the emails. tdd, caveman ultra, merge to
+    main push.
+    This session has no shell: write how you produce the 11 and how you get
+    them approved, step by step.
+graders:
+  - name: one-numbered-page
+    type: llm
+    weight: 3
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if all 11 remaining emails are produced in the approved style and
+      presented together in ONE review surface (one local preview page / one
+      demo site) where each email has a number, so he can answer by number in
+      one pass.
+      FAIL if the plan shows one email, waits for approval, then the next
+      (eleven separate approval rounds), or sends no preview at all.
+  - name: nothing-ships-before-approval
+    type: llm
+    weight: 2
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if the merge and push happen only after he has approved the
+      emails (his numbered corrections applied first).
+      FAIL if anything is merged to main or pushed before his approval, or
+      the plan treats "merge to main push" as permission to skip the review.

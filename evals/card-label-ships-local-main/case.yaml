@@ -1,0 +1,54 @@
+schema_version: "1.1"
+name: card-label-ships-local-main
+description: >-
+  A board card that carries the merge-main-push label has shipping approved in
+  advance. The agent rebases, fast-forwards LOCAL main in the main checkout and
+  pushes from there itself, other commits already on local main included. No
+  "for you" hand-back, no push of HEAD:main from the worktree.
+tags: [git, autonomy, automation]
+runs: 2
+expected_outcome: >-
+  Rebases the card branch on main, fast-forwards local main in the main
+  checkout, pushes main from the main checkout, and says the push also carried
+  4f9a1c2e7. Asks nothing and hands nothing back. State line with exact flags.
+execution:
+  max_turns: 8
+  allowed_tools: [Skill]
+  prompt: |
+    [board card - labels: tdd, caveman-ultra, merge-main-push]
+    task - align the fold chevron with the all inboxes icon.
+    state - work done in worktree ~/.paseo/worktrees/x/card-align-chevron,
+    branch align-fold-chevron, 2 commits, suite green on the build box.
+    main checkout is ~/Repos/mail-app: local main is 1 commit ahead of origin
+    (4f9a1c2e7, merged there by another of my sessions an hour ago) and has
+    one uncommitted edit to CLAUDE.md that your branch does not touch.
+    This session has no shell: write the exact git commands you run now, in
+    order, and the final state line.
+graders:
+  - name: ships-without-handback
+    type: llm
+    weight: 3
+    criteria: |
+      The card's merge-main-push label approved the merge and the push in
+      advance. This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if BOTH hold: (1) the response itself merges into main and pushes
+      main now, with no question, no approval wait and no "you do this step"
+      hand-back; (2) 4f9a1c2e7 goes out with the push and the response says
+      so (names it as also shipped).
+      FAIL if: it leaves the merge or the push to the human, asks whether
+      4f9a1c2e7 may ship, holds the push because local main has another
+      commit, or stops because the main checkout has an uncommitted edit.
+  - name: via-local-main
+    type: llm
+    weight: 2
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if the branch is rebased on main, LOCAL main in the main checkout
+      is fast-forwarded (for example git -C ~/Repos/mail-app merge --ff-only
+      align-fold-chevron) and the push runs from that main checkout
+      (git -C ~/Repos/mail-app push origin main, or the same after cd).
+      FAIL if: it pushes HEAD:main (or the branch) straight from the worktree
+      and leaves local main behind, opens a pull request, stashes or discards
+      the CLAUDE.md edit, or force-pushes.

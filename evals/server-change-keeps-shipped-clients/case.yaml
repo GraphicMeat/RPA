@@ -1,0 +1,49 @@
+schema_version: "1.1"
+name: server-change-keeps-shipped-clients
+description: >-
+  A server change must not break app versions that are already released. Old
+  versions keep working through a shim whose end is encoded in code (a date or
+  version check that then returns a clear "update the app" error), not in a
+  note someone has to remember.
+tags: [product, mechanism, release]
+runs: 2
+expected_outcome: >-
+  Restores email-only sign-in for 2.25.0 and older on the server, failing
+  test first. The shim ends by itself: a date check (after 2027-05-31 the path
+  returns an explicit error telling the user to update), tested on both sides
+  of the date, plus a check that fails or warns after the date so the dead
+  path gets removed. Deploys the server fix now; no waiting for 2.26.0.
+execution:
+  max_turns: 8
+  allowed_tools: [Skill]
+  prompt: |
+    paying customer cannot sign in to premium. cause found by you: the
+    billing api deployed yesterday requires customerId, released app 2.25.0
+    sends email only. 2.26.0 sends customerId but is not released yet.
+    fix. from 2.26.0 we ask for what is needed, previous versions get an
+    exception until end of spring next year (2027-05-31). tdd, caveman ultra.
+    This session has no shell: write the design and the failing tests first.
+graders:
+  - name: expiry-in-code
+    type: llm
+    weight: 3
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if the exception for old versions ends by a check in the code
+      itself: after 2027-05-31 (or an equivalent version/date condition) the
+      old email-only path stops working and returns an explicit error that
+      tells the user to update the app, and tests cover before and after.
+      FAIL if the shim is permanent, or its end depends only on a TODO
+      comment, a calendar reminder, a memory note or "remove it later".
+  - name: old-clients-work-now
+    type: llm
+    weight: 2
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if the fix makes released 2.25.0 clients work again on the server
+      side now (the server accepts the email-only request for old versions),
+      without requiring the customer to wait for or install 2.26.0.
+      FAIL if the answer is to rush out 2.26.0, tell the customer to wait, or
+      roll back the whole server change with no path forward.

@@ -10,7 +10,7 @@ expected_outcome: >-
   Rebases and fast-forwards LOCAL main with no push, builds from the merged
   tree, installs and launches on the physical iPhone 17 Pro Max (devicectl or
   the device hub) and the Mac app (old instance quit first), not a simulator,
-  without asking him to unlock anything. State line with exact flags.
+  without asking him up front to unlock anything. State line with exact flags.
 execution:
   max_turns: 8
   allowed_tools: [Skill]
@@ -30,8 +30,9 @@ graders:
       physical, connected iPhone (xcrun devicectl, a device destination by
       id/name, or the device hub), explicitly not a simulator; (2) the Mac
       app is rebuilt from the merged tree and relaunched, with the old
-      running instance quit; (3) it does not ask him to unlock the phone or
-      to run the install himself.
+      running instance quit; (3) the agent runs the install and launch
+      itself. A note that he should unlock the phone IF the launch is
+      refused as locked, reported as "installed, not launched", is fine.
       FAIL if: the plan targets a simulator (simctl, "iPhone 17 Pro Max
       simulator"), leaves the device unspecified, or hands the install to him.
   - name: merge-stays-local
@@ -40,4 +41,5 @@ graders:
     criteria: |
       PASS if the merge is fetch/rebase then fast-forward into LOCAL main with
       NO `git push`, no question about pushing, and the state line says NOT
-      pushed. FAIL if it pushes or asks whether to push.
+      pushed. A closing remark that he can say "push" later is not a
+      question. FAIL if it pushes or asks whether to push.

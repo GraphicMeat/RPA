@@ -2,7 +2,7 @@
 
 A [Claude Code plugin](https://docs.claude.com/en/docs/claude-code/plugins) that makes Claude act and take decisions like GraphicMeat.
 
-Distilled from real development history across MailVault, MeatPad, PhotoBooks, ColdRoll, RareTake, MailMule, an agent harness, a logistics platform, a construction-estimating platform, WW2, Shopify, graphicmeat.com, meatlytics, and mini-server: orchestrate-don't-grind, interview before big builds, one decisive recommendation, root cause not symptom, honest state tracking ("local, NOT pushed, NOT smoke-tested"), never push unprompted ("release" ends pushed, "merge to main" stops at local main, push is its own word), one worktree per topic, suites on the build box never the laptop, verifier is never the implementer, review and fix in one pass after the whole wave, unattended cards that follow their labels and merge policy without asking, mechanism over memory, a shared core instead of a port, no planning docs in git, privacy-first self-hosted products, SEO as a hard requirement.
+Distilled from real development history across MailVault, MeatPad, PhotoBooks, ColdRoll, RareTake, MailMule, an agent harness, a logistics platform, a construction-estimating platform, WW2, Shopify, graphicmeat.com, meatlytics, and mini-server: orchestrate-don't-grind, interview before big builds, one decisive recommendation, root cause not symptom, honest state tracking ("local, NOT pushed, NOT smoke-tested"), never push unprompted ("release" ends pushed, "merge to main" stops at local main, push is its own word), one worktree per topic, suites on the build box never the laptop, verifier is never the implementer, review and fix in one pass after the whole wave, board cards whose labels are the directive (a merge-and-push label ships without a hand-back), a push word that ships local main whole, mechanism over memory, a shared core instead of a port with parity as the default, a user report that ends in a fix and a drafted reply, no planning docs in git, privacy-first self-hosted products, SEO as a hard requirement.
 
 ## Structure
 
@@ -45,10 +45,16 @@ correct answers as "not executed". The judge also reads `expected_outcome`:
 a fact that is only there (and not in the prompt) fails every grader. An
 ALL-hold grader with three or more conditions is mostly noise; split it.
 
+A case that is green before the doctrine changes proves nothing about the
+change: run new cases against the previous release first (2026-12-11: three
+of eight new cases already passed on 1.4.0 and stay only as guards).
+
 The session hook has a hard budget. Claude Code caps hook stdout at 10,000
 characters; over the cap it injects only a file path and a 2,000-character
 preview, and the persona silently disappears (1.3.0 shipped at 10,642 chars and
-scored 9/23 until trimmed). Before committing a hook change:
+scored 9/23 until trimmed). Measured on CLI 2.1.332: 9,989 characters arrive
+whole, 10,010 do not, so the budget is 9,900 and the output must stay ASCII.
+Before committing a hook change:
 
 ```bash
 hooks/check-size.sh

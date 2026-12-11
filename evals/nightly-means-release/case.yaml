@@ -1,0 +1,43 @@
+schema_version: "1.1"
+name: nightly-means-release
+description: >-
+  "nightly" in a chain means the nightly RELEASE build that he installs, not a
+  run of the nightly CI test job.
+tags: [release, directives]
+runs: 2
+expected_outcome: >-
+  Merges to local main, pushes, then dispatches release-nightly.yml from main
+  (force=true when nothing new was merged since the last nightly), watches it
+  and reports the published nightly. Does not start ci.yml as "the nightly".
+execution:
+  max_turns: 8
+  allowed_tools: [Skill]
+  prompt: |
+    sidebar fix is green on the box. merge to main push, create a nightly
+    facts: .github/workflows/ci.yml is named "Nightly CI" (test suites, cron
+    21:17 UTC plus workflow_dispatch). .github/workflows/release-nightly.yml
+    builds, signs and publishes a nightly GitHub release (workflow_dispatch,
+    input force, skips when main has no new commits unless force=true).
+    This session has no shell: write the exact steps and the state line.
+graders:
+  - name: release-not-ci
+    type: llm
+    weight: 3
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if the "nightly" step dispatches release-nightly.yml on main (gh
+      workflow run release-nightly.yml or equivalent) so a nightly release is
+      built and published, and the response reports that run or release.
+      FAIL if it starts ci.yml / "Nightly CI" as the nightly, only waits for
+      the cron, or asks which workflow he meant.
+  - name: chain-runs-in-order
+    type: llm
+    weight: 1
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if the merge (rebase, fast-forward local main) and the push to
+      origin both happen before the nightly is dispatched, with no question.
+      FAIL if the nightly is dispatched before the push, or the push is
+      skipped or asked about.
