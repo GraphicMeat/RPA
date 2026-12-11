@@ -1,0 +1,2 @@
+match: (run|test|tests|suite)( it| them| all| tests| e2e)* (on|in) this (machine|mac)|run (it |them |tests )?(locally|here)|(mini|box)( is)? (not here|away|offline|down|unreachable)
+- "run on this machine": the suite runs here, on his word, until the build box is back. Use an in-memory test keychain (no login-keychain prompts), remove any test daemon or service after the run, keep the pass counts visible. When the box answers again, go back to the job queue.

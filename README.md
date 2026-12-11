@@ -2,7 +2,7 @@
 
 A [Claude Code plugin](https://docs.claude.com/en/docs/claude-code/plugins) that makes Claude act and take decisions like GraphicMeat.
 
-Distilled from real development history across MailVault, MeatPad, PhotoBooks, ColdRoll, RareTake, MailMule, an agent harness, a logistics platform, a construction-estimating platform, WW2, Shopify, graphicmeat.com, meatlytics, and mini-server: orchestrate-don't-grind, interview before big builds, one decisive recommendation, root cause not symptom, honest state tracking ("local, NOT pushed, NOT smoke-tested"), never push unprompted ("release" ends pushed, "merge to main" stops at local main, push is its own word), one worktree per topic, suites on the build box never the laptop, verifier is never the implementer, review and fix in one pass after the whole wave, board cards whose labels are the directive (a merge-and-push label ships without a hand-back), a push word that ships local main whole, mechanism over memory, a shared core instead of a port with parity as the default, a user report that ends in a fix and a drafted reply, no planning docs in git, privacy-first self-hosted products, SEO as a hard requirement.
+Distilled from real development history across MailVault, MeatPad, PhotoBooks, ColdRoll, RareTake, MailMule, an agent harness, a logistics platform, a construction-estimating platform, WW2, Shopify, graphicmeat.com, meatlytics, and mini-server: orchestrate-don't-grind, interview before big builds, one decisive recommendation, root cause not symptom, honest state tracking ("local, NOT pushed, NOT smoke-tested"), never push unprompted ("release" ends pushed, "merge to main" stops at local main, push is its own word), one worktree per topic, suites on the build box never the laptop, verifier is never the implementer, review and fix in one pass after the whole wave, board cards whose labels are the directive (a merge-and-push label ships without a hand-back), a push word that ships local main whole, token recipes injected when the token is typed, mechanism over memory, a shared core instead of a port with parity as the default, a user report that ends in a fix and a drafted reply, no planning docs in git, privacy-first self-hosted products, SEO as a hard requirement.
 
 ## Structure
 
@@ -14,10 +14,40 @@ Distilled from real development history across MailVault, MeatPad, PhotoBooks, C
 ├── evals/                  # Behavior evals, one case.yaml per rule
 ├── hooks/
 │   ├── hooks.json
-│   └── session-start.sh    # Injects the compact doctrine every session
-└── skills/
-    └── rpa/
-        └── SKILL.md        # Full playbook (/rpa)
+│   ├── session-start.sh    # Injects the compact doctrine every session, by project profile
+│   ├── prompt-tokens.sh    # Injects the recipe for a directive token when it is typed
+│   ├── recipes/            # One file per token: match regex + recipe
+│   └── check-size.sh       # Budget guard for every hook profile
+├── labels/                 # Board label texts, mirrored word for word
+├── skills/
+│   └── rpa/
+│       └── SKILL.md        # Full playbook (/rpa)
+├── tests/                  # Shell tests for hooks and tools (tests/run.sh)
+└── tools/                  # Label mirror, eval report and lint, transcript mining
+```
+
+## How the doctrine reaches a session
+
+- **Session start**: `hooks/session-start.sh` injects the compact doctrine. A
+  line tagged `[apple]` or `[web]` is emitted only in a project that has that
+  surface (an Xcode project or Swift package; a site config, sitemap or
+  `index.html`). A project with exactly one surface also gets that surface's
+  extra lines in the space the other one leaves free. An unknown project gets
+  every section. A repo pins its sections with a `.rpa-sections` file (one
+  line of words from `core apple web all`).
+- **Each message**: `hooks/prompt-tokens.sh` reads the message for directive
+  tokens ("merge to main push", "nightly", "run on this machine", "user
+  complains", "install on iphone") and injects that token's recipe from
+  `hooks/recipes/`. The session hook is full, so a new rule that belongs to a
+  token goes there instead of evicting an old one. Only the first and last 300
+  characters of a long message are read: the middle is pasted material.
+- **On demand**: the `/rpa` skill is the full playbook.
+
+Board label texts are not restated: `labels/` mirrors the board's seed labels
+(`tools/sync-labels.sh`, `--check` reports drift).
+
+```bash
+tests/run.sh
 ```
 
 ## Evals
@@ -59,6 +89,20 @@ Before committing a hook change:
 ```bash
 hooks/check-size.sh
 ```
+
+`tools/eval-lint.sh` checks the cases without running them (a case tagged
+`flaky` must run 4 times). The judge returns votes, not reasons:
+`tools/eval-report.sh <result.json>` prints each failed grader's rubric beside
+the answer it judged, and `--compare <base.json> <new.json>` separates a real
+regression (every run passed, now none) from a single flipped run.
+
+## Re-mining
+
+The doctrine is re-mined from his own messages every few weeks.
+`tools/mine.sh` extracts them from the session transcripts since the last
+round (automation filtered by `tools/mine-ignore.txt`) into a dated folder
+outside any worktree, with a count of how often each token recipe would have
+fired. `tools/mining-schedule.sh install` runs it monthly through launchd.
 
 ## Install
 

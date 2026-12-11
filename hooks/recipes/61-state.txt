@@ -1,0 +1,2 @@
+match: is (this|it|that|everything) (merged|pushed|done|deployed|live|released|shipped)|what.?s open|anything (else )?not pushed
+- "is this merged?": open with the state line, checked now and not from memory: committed / merged to local main / pushed (`git ls-remote origin main` against the local sha) / deployed (health check) / verified on device. Then one line on what is left.

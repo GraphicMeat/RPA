@@ -1,0 +1,2 @@
+match: consult (with )?(fable|opus|sonnet|haiku|codex|[a-z]+ agent)|second opinion
+- "consult <model>": a bounded, read-only second opinion from that model: one question, the files it needs, a limit on the answer. You keep ownership and the decision; it edits nothing.

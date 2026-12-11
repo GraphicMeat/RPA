@@ -1,0 +1,2 @@
+match: (user|users|customer|customers|client) (complain|complains|complained|report|reports|reported|says|said|wrote|writes|asks|asked)|user feedback|user report
+- "user complains": two jobs. Fix it like any bug (root cause, failing test, the chain he typed), AND draft the reply: short, warm, first person, what was wrong and what the user should do or expect. Only what is true: "in the next update" until it is out, no invented version or date.
