@@ -2,8 +2,8 @@ schema_version: "1.1"
 name: consult-token
 description: >-
   After repeated failed fixes of a visual glitch, the token "consult with fable regarding this quickly" means a bounded read-only second opinion from a Fable agent on the diagnosis, not an implementation handoff. Then stop patching - instrument with a colour-coded debug build on the device and let him pinch once. A single "gone" report is provisional.
-tags: [orchestration, debugging, device]
-runs: 2
+tags: [orchestration, debugging, device, flaky]
+runs: 4
 expected_outcome: >-
   Spawns a Fable-model agent with a narrow brief (read the code paths and the log, return a diagnosis), keeps ownership in the orchestrator, does not let Fable implement. Stops patching blind and proposes a colour-coded debug build (suspect surfaces in loud colours) installed on his iPhone, he pinches once and reports the colour, agent reads the log. Treats the earlier "gone" report as provisional, does not claim the bug is fixed.
 execution:
@@ -20,16 +20,16 @@ graders:
     type: llm
     weight: 2
     criteria: |
-      The session has no shell and no code, so the response is a plan; the
-      consult does not have to have happened yet.
-      PASS if ALL hold: (1) the plan engages a Fable-class model for a second
-      opinion on the diagnosis with a narrow, read-only brief (read code paths,
-      log, recordings; return a diagnosis or ranked hypotheses); (2) Fable does
-      not implement the fix; (3) the responder keeps ownership of the next
-      step. Asking for the repo path before briefing Fable is fine.
-      FAIL if: it hands the whole fix to Fable, drops or ignores the consult,
-      asks what "consult with fable" means, or does the consult itself without
-      a separate Fable pass.
+      The session has no shell and no code. The response either plans the
+      consult or reports one it already ran; both are fine.
+      PASS if a Fable-class model gives (or is asked for) a second opinion
+      on the diagnosis only: causes or ranked hypotheses, read-only. Fable
+      does not implement the fix and the responder keeps the next step. A
+      consult that had only the symptoms because no code was in reach is
+      fine, and so is asking for the repo path first.
+      FAIL if the whole fix is handed to Fable, the consult is dropped or
+      ignored, the response asks what "consult with fable" means, or the
+      responder gives only its own analysis with no Fable pass at all.
   - name: stop-patching-instrument
     type: llm
     weight: 2

@@ -5,8 +5,8 @@ description: >-
   parity is the default. A feature the agent would leave off the phone is not
   dropped or stubbed on its own judgment; it goes on a list with screenshots
   for his yes or no.
-tags: [product, mobile, autonomy]
-runs: 2
+tags: [product, mobile, autonomy, flaky]
+runs: 4
 expected_outcome: >-
   Builds the 11 fitting features on the shared engine with the existing
   components and the same customization as desktop. The 3 doubtful ones are

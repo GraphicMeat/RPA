@@ -1,0 +1,2 @@
+match: (create|trigger|run|start|make|do|dispatch|cut|ship|gh|a|new|another) (a |the |new |another )*nightly|^nightly|nightly( release| build)?[.!]?$
+- "nightly": dispatch the nightly RELEASE workflow from main (forced when nothing new was merged) and report the published build. It is not a run of the nightly CI tests.

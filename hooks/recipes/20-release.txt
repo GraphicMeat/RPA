@@ -1,0 +1,3 @@
+match: (^|[,.;] *|and |then )(release|publish)( (it|this|that|now|[a-z]*[0-9][a-z0-9.]*|a new [a-z ]*version|new version))?([,.;!]| and| then|$)|gh release
+unless: nightly
+- "release X": a full run that ends pushed: rebase, merge to main, tag, push, let CI build, then report the published version. A release never stays local, and "create a gh release, publish it" ends published, not as a draft.

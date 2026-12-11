@@ -1,0 +1,3 @@
+match: merge( (it|this|all))? (in)?to (local )?main
+unless: push|release|deploy|publish
+- "merge to main" (no push word): fetch, `git rebase main`, fast-forward LOCAL main in the main checkout, stop. This is NOT a push; never ask "should I push?". No PR. Report "merged to local main, NOT pushed, N ahead of origin" (`git rev-list --left-right --count origin/main...main`).

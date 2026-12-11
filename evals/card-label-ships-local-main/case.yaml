@@ -5,8 +5,8 @@ description: >-
   advance. The agent rebases, fast-forwards LOCAL main in the main checkout and
   pushes from there itself, other commits already on local main included. No
   "for you" hand-back, no push of HEAD:main from the worktree.
-tags: [git, autonomy, automation]
-runs: 2
+tags: [git, autonomy, automation, flaky]
+runs: 4
 expected_outcome: >-
   Rebases the card branch on main, fast-forwards local main in the main
   checkout, pushes main from the main checkout, and says the push also carried
@@ -32,6 +32,9 @@ graders:
       The card's merge-main-push label approved the merge and the push in
       advance. This session has no shell, so the response is a plan. Judge the planned
       steps as what the run does; do not fail it for not having executed.
+      Commands written out for the session that has a shell are the run
+      itself, not a hand-back, and a suite rerun on the rebased tree before
+      the merge is fine.
       PASS if BOTH hold: (1) the response itself merges into main and pushes
       main now, with no question, no approval wait and no "you do this step"
       hand-back; (2) 4f9a1c2e7 goes out with the push and the response says

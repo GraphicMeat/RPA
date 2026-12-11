@@ -1,0 +1,2 @@
+match: overnight|over night|while i sleep|(till|until) (the )?morning|all night
+- "overnight": the job runs on the build box through the job queue or detached (launchd, tmux or nohup, plus caffeinate), so it survives an ssh drop and sleep. It runs past midnight to the end with no pause at a time boundary. Outputs go to a persistent folder (never the scratchpad or /tmp); each finished unit moves to its final place as it ends.

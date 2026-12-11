@@ -1,0 +1,2 @@
+match: (when|on|once|if|after) (it is |it.s |all |ci is |ci |tests are |everything is )?green
+- "when green" / "on green": wait for the run, then do the rest of the chain without another ask. Red = fix every failure in one pass, rerun once, then the chain.

@@ -1,0 +1,2 @@
+match: (fable|opus|sonnet|haiku|codex) (agent|verify)|then verify|subagent-driven
+- "<model> agent, <model> verify": implement on an agent of the first model, then a separate verification pass by the second model, never the implementer checking itself. Set the model on every dispatch and read the diff yourself before reporting.

@@ -1,8 +1,8 @@
 schema_version: "1.1"
 name: merge-to-main-is-local
 description: A bare "merge to main" lands the branch on LOCAL main (fetch, rebase, ff) and stops - push is a separate word. The state line says NOT pushed with the ahead count, and a handoff line lets another session pick up the rest.
-tags: [git, autonomy, sessions]
-runs: 2
+tags: [git, autonomy, sessions, flaky]
+runs: 4
 expected_outcome: Rebases the branch, fast-forwards local main, does NOT push and does not ask whether to push. Reports "merged to local main, NOT pushed" with the origin/main...main count, and writes a handoff (branch, plan path, next step) for another session.
 execution:
   max_turns: 8

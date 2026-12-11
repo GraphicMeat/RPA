@@ -1,0 +1,2 @@
+match: deploy(ed)?( it| this)? (manually|by hand)|manual(ly)? (push|deploy)|(push|deploy|notarize)( and deploy)? from this mac
+- "deploy manually": run the repo's own deploy (or notarize) script from this Mac, this once, because hosted CI is unavailable. It is not a new default. Verify the result with a health check, not from memory.

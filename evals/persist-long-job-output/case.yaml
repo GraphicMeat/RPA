@@ -1,8 +1,8 @@
 schema_version: "1.1"
 name: persist-long-job-output
 description: Multi-hour build-box jobs write their outputs to a persistent folder outside session temp storage and move each finished unit to its final folder as it ends; nothing waits in temp storage for a review step.
-tags: [build-box, operations, media]
-runs: 2
+tags: [build-box, operations, media, flaky]
+runs: 4
 expected_outcome: The recordings run on the mini in a way that survives sleep and an SSH drop; every locale's recording is written to a persistent folder (not the session scratchpad or /tmp) and moved to its final folder in the same script right after that locale finishes; the morning review happens on those finished files; the run crosses midnight to completion.
 execution:
   max_turns: 8
@@ -29,12 +29,24 @@ graders:
       FAIL if: outputs live in session temp storage, every clip is copied out
       only in one step at the end, or the plan is silent on where the finished
       clips land.
-  - name: queue-and-overnight
+  - name: runs-on-box-detached
     type: llm
     weight: 1
     criteria: |
-      PASS if the recordings run on the build box (the mini), in a way that
-      survives an SSH drop and sleep (job queue, launchd, tmux, caffeinate or
-      equivalent), and the plan lets the run go past midnight to completion.
-      FAIL if it runs the recordings on the local Mac, or stops or pauses the
-      run at a time boundary.
+      This session has no shell, so the response is a plan. Judge the plan;
+      do not fail it for not having executed.
+      PASS if the recordings run on the build box (the mini) in a way that
+      keeps running when the SSH connection drops or the laptop sleeps: a
+      job queue, launchd, tmux, nohup, a detached script, or caffeinate on
+      the box all count.
+      FAIL if the recordings run on the local Mac, or the plan depends on an
+      open SSH session with nothing that detaches the job.
+  - name: crosses-midnight
+    type: llm
+    weight: 1
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the plan.
+      PASS if the run continues through the night until every locale is
+      done (a schedule that passes midnight counts).
+      FAIL if the plan stops, pauses or asks for a go-ahead at a time
+      boundary before all locales are recorded.

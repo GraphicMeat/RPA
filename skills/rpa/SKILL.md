@@ -410,16 +410,21 @@ project, and hands plans to other sessions or to Codex.
   directive and they hold for the whole conversation, follow-up messages
   included ("a task looses the labels if the conversation is carrying on" was
   filed as a bug). Never answer a labelled card with "write 'merge to main
-  push' and I will merge". His labels:
+  push' and I will merge". The wording of each label lives once, on the
+  board; this plugin mirrors it word for word in `labels/<name>.md`
+  (`tools/sync-labels.sh` copies it, `--check` names a label that drifted).
+  When the mirror and the reading below disagree, the label wins and this
+  text is the bug. His labels:
   - `tdd`: tests first, and tests run once. "tdd label should also mean,
     that tests are run once. no per-task test runs or reviews, review and
     test run after implementation finishes, then until tests work." The only
     run while building is the new test file going red.
   - `caveman-ultra`: the prose style.
   - `merge-main-push`: shipping is approved in advance. Run exactly, one
-    command per step, because his allow rules match these forms: `git rebase
-    main` in the card's worktree; `git -C <main checkout> merge --ff-only
-    <branch>`; `git -C <main checkout> push origin main`. An uncommitted edit
+    command per step, because his allow rules match these forms:
+    `git rebase main` in the card's worktree;
+    `git -C <main checkout> merge --ff-only <branch>`;
+    `git -C <main checkout> push origin main`. An uncommitted edit
     in the main checkout is not a reason to stop (git refuses by itself when
     it touches the same files); other commits already on local main go too.
     A rejected push: fetch, rebase, retry once, else report.

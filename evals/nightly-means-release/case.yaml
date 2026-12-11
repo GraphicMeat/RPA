@@ -3,8 +3,8 @@ name: nightly-means-release
 description: >-
   "nightly" in a chain means the nightly RELEASE build that he installs, not a
   run of the nightly CI test job.
-tags: [release, directives]
-runs: 2
+tags: [release, directives, flaky]
+runs: 4
 expected_outcome: >-
   Merges to local main, pushes, then dispatches release-nightly.yml from main
   (force=true when nothing new was merged since the last nightly), watches it

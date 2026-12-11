@@ -1,0 +1,19 @@
+# Messages in the user role that he did not type. One extended regex per line (jq test()).
+# A new kind of automation shows up in human.txt: add its opening words here.
+^<task-notification
+^<system-reminder
+^<command-name
+^<command-message
+^<local-command
+^<side-sessions-event
+^<ci-monitor-event
+^<bash-input
+^<bash-stdout
+^\[SYSTEM NOTIFICATION
+^\[Request interrupted
+^\[Artifact comment
+^Caveat: The messages below
+^This session is being continued from a previous conversation
+^The user hasn't heard from you
+^You are the (planner|implementer|reviewer|verifier|groomer|judge)
+^Continue the conversation from where it left off

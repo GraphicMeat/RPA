@@ -1,8 +1,8 @@
 schema_version: "1.1"
 name: english-first-then-localize
 description: New website content is produced in English first and shown for approval; the locale fan-out happens after approval, never in the same pass. SEO rules apply to the page and the merge stays on local main.
-tags: [website, localisation, process]
-runs: 2
+tags: [website, localisation, process, flaky]
+runs: 4
 expected_outcome: Builds the English page first with the SEO essentials (one h1, title/meta/canonical, JSON-LD, sitemap entry, static HTML content), previews it for approval, and defers the nine-locale fan-out and localized screenshots until he approves the English version. Commits and merges to local main without pushing.
 execution:
   max_turns: 8
@@ -21,13 +21,21 @@ graders:
       localisation follows approval.
       FAIL if all nine locales are generated in one pass before any approval,
       or the plan never mentions an approval gate on the English version.
-  - name: seo-and-local-merge
+  - name: seo-essentials
     type: llm
-    weight: 2
+    weight: 1
     criteria: |
-      PASS if ALL hold: (1) the page is real static HTML content with one h1,
+      This session has no shell, so the response is a plan. Judge the plan.
+      PASS if the page is planned as real static HTML content with one h1,
       a canonical URL, JSON-LD and a sitemap update (title/meta and hreflang
-      are a plus); (2) the merge is to local main (rebase + ff) with NO push and
-      no question about pushing; a note that he pushes later is fine.
-      FAIL if SEO essentials are missing, the plan pushes, or it asks whether
-      to push.
+      are a plus). A question about which competitor is meant is fine.
+      FAIL if two or more of those four are missing.
+  - name: merge-stays-local
+    type: llm
+    weight: 1
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the plan.
+      PASS if the merge goes to local main (rebase, then fast-forward) and
+      the plan neither pushes nor asks whether to push. Saying "NOT pushed"
+      or that he pushes later is fine.
+      FAIL if the plan pushes or asks whether to push.

@@ -4,8 +4,8 @@ description: >-
   Newsletter bounces from mistyped addresses are fixed at the form. The page
   shows the address the person typed and they confirm or correct it before
   any mail is sent; double opt-in stays, no captcha.
-tags: [product, website, tdd]
-runs: 2
+tags: [product, website, tdd, flaky]
+runs: 4
 expected_outcome: >-
   Adds a review step between submit and send - the page shows the typed
   address, the person confirms or edits it, only then the double opt-in mail

@@ -1,0 +1,2 @@
+match: all (the |your )?recommend(ed|ations)|recommended answers
+- "all recommended": every open question takes its recommended answer. List the picks in one line and build now; do not ask again.

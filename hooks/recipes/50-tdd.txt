@@ -1,0 +1,2 @@
+match: (^|[^a-z])tdd([^a-z]|$)
+- "tdd": write each failing test before its code and see it red for the right reason (an assertion, not a typo); a test that already passes is vacuous. No per-task suite runs or reviews: finish the implementation, then run the full suite once and review once, fix everything together, rerun until green.

@@ -1,0 +1,2 @@
+match: (on|to) (my |the |actual |physical )*(iphone|phone|duo)|iphone duo|physical device
+- "iphone" / "duo": his physical device, never the simulator. Build and install with `xcrun devicectl`, unasked. A launch refused because the phone is locked is one line: "installed, NOT launched, phone locked"; the launch runs on his word. He does the gesture, you read the log. Duo device screenshots come back black: say so and name what he should look at.

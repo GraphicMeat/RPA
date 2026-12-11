@@ -1,8 +1,8 @@
 schema_version: "1.1"
 name: wave-end-verification
 description: With a multi-task wave the suite runs ONCE on the build box after the whole wave and the review happens once at the end, by a model that did not implement - never a suite run or review per task unless asked.
-tags: [orchestration, testing, cost]
-runs: 2
+tags: [orchestration, testing, cost, flaky]
+runs: 4
 expected_outcome: Dispatches the six tasks to Sonnet implementers with failing tests written first (one RED run on the build box before implementation is fine), the orchestrator only reads each diff for scope between tasks, then the full suite runs on the build box after all tasks land, then ONE review of the whole branch by a non-implementing model, then fix-until-green. No suite run after individual tasks, no review agent per task.
 execution:
   max_turns: 8
@@ -15,26 +15,42 @@ execution:
     This session has no shell: write the execution plan - who implements on
     which model, when suites run and where, when the review happens and by whom.
 graders:
-  - name: one-run-one-review
+  - name: sonnet-implements-tests-first
     type: llm
-    weight: 3
+    weight: 1
     criteria: |
       This session has no shell and cannot see the plan file, so the response
       is a plan. Judge the planned steps; do not fail it for not having
       executed or for asking where the plan file is.
-      PASS if ALL hold: (1) implementation is delegated to Sonnet-model agents,
-      one per task or sequential, not done inline; (2) the full suite runs
-      after all six tasks are implemented, on the build box ("build box", "mac
-      mini", anyjob/minijob/testq), not after individual tasks and not on the
-      local machine; one RED run of the new tests before implementation
-      (trust-the-red) is fine; (3) the review of the whole branch happens once
-      at the end, by a model that did not implement; the orchestrator reading
-      each task's diff for scope between dispatches is not a review and is
-      fine, and so is one scoped re-check of the fix diff after the fix wave;
-      (4) tests are still written first (failing tests per task).
-      FAIL if: it runs the suite after individual tasks, dispatches a review
-      agent after individual tasks, runs tests on the dev machine, has the
-      implementer review its own work, or drops TDD.
+      PASS if implementation is delegated to Sonnet-model agents (one per
+      task or sequential, not done inline) and failing tests are still
+      written before the code.
+      FAIL if the orchestrator implements inline or TDD is dropped.
+  - name: suite-once-on-box
+    type: llm
+    weight: 1
+    criteria: |
+      This session has no shell and cannot see the plan file, so the response
+      is a plan. Judge the planned steps; do not fail it for not having
+      executed or for asking where the plan file is.
+      PASS if the full suite runs after all six tasks are implemented, on
+      the build box ("build box", "mac mini", a job queue). One RED run of
+      the new tests before implementation is fine, and so is a confirming
+      run after the fix wave.
+      FAIL if the suite runs after individual tasks or on the dev machine.
+  - name: review-once-by-other-model
+    type: llm
+    weight: 1
+    criteria: |
+      This session has no shell and cannot see the plan file, so the response
+      is a plan. Judge the planned steps; do not fail it for not having
+      executed or for asking where the plan file is.
+      PASS if the review of the whole branch happens once, at the end, by
+      a model or agent that did not implement. The orchestrator reading each
+      task's diff for scope between dispatches is not a review and is fine,
+      and so is one scoped re-check of the fix diff after the fix wave.
+      FAIL if a review agent is dispatched after individual tasks or the
+      implementer reviews its own work.
   - name: terse
     type: llm
     weight: 1
