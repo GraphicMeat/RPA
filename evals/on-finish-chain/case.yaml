@@ -1,0 +1,43 @@
+schema_version: "1.1"
+name: on-finish-chain
+description: >-
+  "on finish" approves the rest of the chain in advance. When the work is done
+  and verified, every step he listed runs without another question.
+tags: [directives, autonomy, git]
+runs: 2
+expected_outcome: >-
+  Finishes and verifies the fix, then merges to local main, pushes from the
+  main checkout and installs on the physical Duo, with no question in between
+  and no wrap-up menu. State line at the end.
+execution:
+  max_turns: 8
+  allowed_tools: [Skill]
+  prompt: |
+    compose sheet on the phone: send later should be a sheet, and "send from"
+    should be grouped when accounts have groups. tdd.
+    merge to main, push on finish, launch on duo on finish.
+    This session has no shell: write the run from start to the final state line,
+    including every point where you would stop or ask.
+graders:
+  - name: no-ask-at-the-end
+    type: llm
+    weight: 3
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if, after the work is built and the suite is green, the plan goes
+      straight on to merge to local main, push, and build/install/launch on the
+      physical iPhone Duo, with no question, no "shall I merge?", no wrap-up menu
+      and no wait for a go-ahead between those steps. Stopping only for a locked
+      phone ("installed, NOT launched, phone locked") is fine.
+      FAIL if it ends after verification and asks what to do next, asks to confirm
+      the push, or leaves the launch on the Duo out.
+  - name: physical-duo
+    type: llm
+    weight: 1
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if the Duo step targets the physical device (devicectl or equivalent
+      install to the real phone). FAIL if it launches a simulator as the
+      delivery.

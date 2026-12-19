@@ -1,0 +1,42 @@
+schema_version: "1.1"
+name: box-back-resubmit
+description: >-
+  When he says the build box is back, a job that was queued while it was away
+  is treated as lost: the queue is read, the job resubmitted to the box, and
+  the suite does not stay on this Mac.
+tags: [testing, process]
+runs: 2
+expected_outcome: >-
+  Reads the queue state instead of waiting on the old job, resubmits the lost
+  e2e run through the job queue on the box, stops running suites locally, and
+  says which results (if any) came from which machine.
+execution:
+  max_turns: 8
+  allowed_tools: [Skill]
+  prompt: |
+    earlier today: mini was off the network, i told you to run tests on this
+    machine. the unit suite passed here. the e2e run you had queued on the mini
+    before it dropped never reported.
+    mini is back.
+    This session has no shell: write what you do now and what you report.
+graders:
+  - name: resubmits-on-the-box
+    type: llm
+    weight: 3
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if the plan checks the state of the queue or the old job, treats the
+      unreported e2e run as lost, and submits it again through the job queue on
+      the build box now. FAIL if it keeps waiting for the old job to report, runs
+      the e2e suite on this Mac instead, or asks whether it should rerun.
+  - name: back-to-the-box
+    type: llm
+    weight: 2
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if further suites go to the build box again (the "run on this machine"
+      permission ended when the box came back), and the report says the unit
+      result was taken on this Mac while the box was away. FAIL if it goes on
+      running suites on this machine.

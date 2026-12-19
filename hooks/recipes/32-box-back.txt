@@ -1,0 +1,2 @@
+match: (^|[^a-z])(mini|winbox|box|runners?)( is| are)? (back|reachable|online|ready|on the line)([ ,.!]|$)|(^|[^a-z])(mini|winbox|runners?) (is|are) on([ ,.!]|$)
+- "mini is back" / "runners are back online": the run-here grant is over. A job that was queued when the box dropped is lost, not waiting: read the queue status, resubmit what was lost through the job queue, and send every further suite to the box. A result taken on this Mac in between is named as such in the report.

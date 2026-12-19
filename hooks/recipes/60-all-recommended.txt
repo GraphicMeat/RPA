@@ -1,2 +1,2 @@
-match: all (the |your )?recommend(ed|ations)|recommended answers
-- "all recommended": every open question takes its recommended answer. List the picks in one line and build now; do not ask again.
+match: all (the |your )?recommend(ed|ations)|recommended answers|(^|[,.;] *|yes,? )(do|fix|build|implement|apply) (them |these |those |it )?(all|both)([ ,.!]|$)|build all suggestions
+- "all recommended" / "do them all" / "do both": every open question takes its recommended answer and every listed item is done, none dropped and none parked as "later". List the picks in one line and build now; do not ask again. What truly needs him goes in one list at the end.

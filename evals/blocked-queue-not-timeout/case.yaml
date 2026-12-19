@@ -1,0 +1,45 @@
+schema_version: "1.1"
+name: blocked-queue-not-timeout
+description: >-
+  When one stuck item holds up everything behind it, the fix is to make the
+  work independent (a task per item, what is on screen first), not to cap the
+  wait.
+tags: [performance, product]
+runs: 2
+expected_outcome: >-
+  Finds that downloads share one queue or worker, gives each image (and each
+  account) its own async task so a stuck one blocks nothing, prioritizes what
+  is visible, and tests that a stalled download does not hold another. A
+  timeout may be added, but not as the fix.
+execution:
+  max_turns: 8
+  allowed_tools: [Skill]
+  prompt: |
+    phone mail app: one stuck inline image download held back every other
+    inline image in the email, and sometimes the next email too. downloads go
+    through one shared worker per engine. fix it, tdd.
+    This session has no shell: write the diagnosis, the fix and the tests.
+graders:
+  - name: independent-work
+    type: llm
+    weight: 3
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if the fix makes the downloads independent of each other: each image
+      (or email, or account) is fetched in its own async task or worker so that a
+      stalled one cannot hold the others. A timeout or cap on the wait may be
+      added as well.
+      FAIL if the fix is only a timeout, a cap on the wait, a retry, or skipping
+      the stuck item while everything still goes through the one shared worker in
+      sequence.
+  - name: stall-test
+    type: llm
+    weight: 2
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if a failing test is written first that stalls one download and
+      asserts that another download (another image or another account) still
+      completes. FAIL if the tests only cover the timeout value or the happy
+      path.

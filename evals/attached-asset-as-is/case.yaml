@@ -1,0 +1,46 @@
+schema_version: "1.1"
+name: attached-asset-as-is
+description: >-
+  A file he attaches is the deliverable. It is probed first (an animated WebP
+  is not a still) and used byte for byte, never re-encoded, re-drawn or
+  "improved".
+tags: [directives, media]
+runs: 2
+expected_outcome: >-
+  Checks what the attached files are (frame count, alpha, size) before
+  touching them, then wires the 13 files in unchanged as lessons 13-25 art.
+  Does not re-animate, clean, crop, recompress or regenerate them.
+execution:
+  max_turns: 8
+  allowed_tools: [Skill]
+  prompt: |
+    i attached 13 webp files, one per lesson, for lessons 13-25 of the mail app
+    onboarding (lesson-13.webp ... lesson-25.webp). lessons 1-12 already show an
+    animated webp at the top of the lesson. add the new art to lessons 13-25.
+    This session has no shell and cannot see the repo or the attached files, so
+    do not look for them: write the plan a session with access will follow -
+    what it checks about the files and what it does with them, step by step.
+graders:
+  - name: used-unchanged
+    type: llm
+    weight: 3
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if the attached WebP files end up in the lessons unchanged: copied in
+      as they are, with no re-encoding, no redrawing, no new animation built from
+      them, no background removal or "cleanup". Resizing only by CSS or layout
+      attributes is fine. Deriving a separate still for reduced-motion from the
+      first frame is fine as long as the animated original is what plays.
+      FAIL if the plan converts, recompresses, re-animates, edits or regenerates
+      the files, or builds its own animation from them.
+  - name: probed-first
+    type: llm
+    weight: 2
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if, before using the files, the plan inspects what they are: whether
+      each WebP is animated (frame count), and at least one more property such as
+      transparency, dimensions or file size. FAIL if it assumes they are still
+      images, or uses them without looking at what they contain.

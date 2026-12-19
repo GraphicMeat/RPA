@@ -50,6 +50,8 @@ for p in "${PROJECTS[@]}"; do
       | select((.timestamp // "") >= $since)
       | (.message.content) as $c
       | (if ($c | type) == "string" then $c else ([$c[]? | select(.type == "text") | .text] | join("\n")) end) as $t
+      # A project-thread wake repeats the whole thread; his new words are the message marked trigger.
+      | (if ($t | startswith("<wake ")) then ([$t | match("<message trigger=\"true\"[^>]*>(?<m>[\\s\\S]*?)</message>") | .captures[0].string] | first // "") else $t end) as $t
       | select(($t | length) > 0)
       | select($t | test($ignore) | not)
       | {ts: .timestamp, proj: $proj, sid: (.sessionId // ""), t: $t}' "$f" 2>/dev/null >> "$RAW"

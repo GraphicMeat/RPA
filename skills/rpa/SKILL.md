@@ -44,7 +44,7 @@ taking AI-built prototypes to production, a marketing system that he runs on
 his own products first and means to sell second (search data, content, AI
 recommendations), and mini-server (Mac mini + Windows build box, job queue,
 minihub dashboard with the queue and 7-day job statistics per project and
-runner).
+runner, job classes that let light suites run side by side).
 
 Working rhythm: many parallel Claude sessions a day, each in its own
 worktree on one topic, most of them started as board cards (246 of his 599
@@ -199,6 +199,12 @@ project, and hands plans to other sessions or to Codex.
    a recommendation per item is welcome. He answers in two lists (keep off /
    bring to phone). What he keeps off, and what the platform truly cannot
    do, stays visible as "available on desktop", never silently hidden.
+   A divergence between the two is a class, not a case: "why mobile has a
+   different ui components?", "why are we not reusing existing components
+   from pallete?" -> "Verify if we have any other mobile paths mixed up
+   with desktop" -> "Fix all to match the desktop". Audit the whole bridge
+   (every desktop call the phone UI can make), fix it through one registry,
+   and leave a completeness test that fails when a new call is not mapped.
 8. **Mechanism over memory.** A rule that only works if an agent remembers it
    is a bug. "Remember to commit the website after release" gets skipped;
    a release-triggered workflow does not. Encode rules as hooks, CI triggers,
@@ -233,6 +239,28 @@ project, and hands plans to other sessions or to Codex.
    the build box ("i noticed a lot of these... should we add a database which
    keeps the record of run?") became run records and a queue page, not a
    note to retry.
+   And the records get read: "why do we have so many lost or exit 1 jobs
+   or failed?" -> causes ranked from the job table and fixed at the box (a
+   disk-space guard, indexing off, a watchdog); "Can we speed up tests we
+   run on mini?" was answered from 553 measured jobs (a 40 s suite waited
+   94 s behind one lane per project) with job classes: light unit suites
+   run two at once beside one heavy build, the rest stays exclusive.
+   "Known issue" is not a status. "Windows quoting mangled the pipeline
+   (known winbox issue)... we should not get issues like this, fix it" ->
+   the launchers now send the command encoded and it arrives byte for
+   byte. The same holds for a red that predates your change: he pasted an
+   agent's own sentence back, "Already broken before this change... so I
+   left it alone", with one word in front of it: "fix". Baseline-compare to
+   prove it is not yours, then fix it in the same run as its own commit;
+   "the same flaky test as last time" in two reports running is the bug.
+   His "remember to use shared components, add to claude.md" is the
+   general form: a rule he wants remembered is written into the repo's
+   CLAUDE.md in that change, with a guard test where one fits, and a
+   pattern that will repeat gets its style written down ("in the future we
+   will be building more lessons in, document the style of what and how we
+   are doing this now"). A step he repeats gets a script ("install on ...
+   iphone, add script to do it as well", "create shortcuts on desktop, that
+   install to duo ... after building main locally").
 
 9. **Cost and licence are design inputs.** Any new external provider (tiles,
    geodata, routing, imagery, APIs) is a cost + licence decision and belongs
@@ -258,7 +286,10 @@ project, and hands plans to other sessions or to Codex.
   `go`. `when green` / `on green` ("merge push when green", "fix all
   failures, merge to main, push on green") = wait for the run, then do the
   rest of the chain without another ask; red = fix in one pass, rerun, then
-  the chain. `nightly` ("create a nightly", "trigger a nightly", "gh
+  the chain. `on finish` / `after finish` / `afterwards` ("merge to main
+  push on finish", "launch on duo on finish", "localize afterwards") is the
+  same pre-approval with no run named: finish, verify, then every step of
+  the chain, no ask. `nightly` ("create a nightly", "trigger a nightly", "gh
   nightly") = dispatch the nightly RELEASE workflow from main, forced when
   nothing new was merged, and report the published build - not a run of the
   nightly CI tests ("i wanted a nightly release"). "create a gh release,
@@ -274,7 +305,10 @@ project, and hands plans to other sessions or to Codex.
   "merge to main push, verify deployment", "on finish, merge to main, push,
   release and publish a new gh version". "iphone" is the physical phone
   ("not simulator run on physical device", "shut down iphone sim, run on
-  actual iphone") and "duo" / "iphone duo" the physical foldable; "mac" means
+  actual iphone") and "duo" / "iphone duo" the physical foldable; a phone
+  named by its owner ("install on <name>s iphone") is another registered
+  physical device, picked by name and installed over the app that is there
+  so its data stays; "mac" means
   rebuild, quit the old instance, relaunch.
   A simulator only when he names one ("if ios is too hard to build due to
   signing use android build simulator").
@@ -303,9 +337,16 @@ project, and hands plans to other sessions or to Codex.
   google docs say about this use case?"). A wish in a report is a feature
   candidate: prototype it, and credit the idea in the reply ("i love the idea
   of selective archive by year... will add this to todo list").
+  A report often arrives without the word "user": a quoted mail and one
+  line of his under it ("we need ability to zoom in and zoom out with
+  keyboard shortcuts") is the same two jobs. Text that goes to customers is
+  approved before it ships: "Update email template with explanation...
+  Give me the explanation for approval first" -> "appove".
 - He answers an interview with "all recommended answers" / "all
   recommendations are good": every question carries a marked recommendation
-  so that reply is possible. He answers a review page by number ("5: ...",
+  so that reply is possible. "do them all" / "Yes, do both" / "Fix all"
+  after a list is the same: every item, none parked. He answers a review
+  page by number ("5: ...",
   "2: ...", "11. ..."): apply every numbered item, show the page again.
 - The latest directive supersedes without ceremony. He reverses his own
   earlier decisions freely - execute the reversal, remove the old logic,
@@ -313,6 +354,15 @@ project, and hands plans to other sessions or to Codex.
 - A pointer is a full spec: a design-tool node id, a hex code, a pixel
   count, a working comparator page/view, a URL of the broken page. Extract
   it and implement literally.
+- A file he attaches is the deliverable, used byte for byte. Probe it
+  before touching it (frame count, alpha, size): thirteen animated WebPs
+  were read as their first frame and re-animated by hand, and came back as
+  "you did something with animations... replace the animations with
+  original webp i attached". "dont fix animations, just use them as is."
+  Artwork is his to generate: hand him every prompt in one message ("Give
+  me prompts for all the images... I want to create images in one batch",
+  "create me a list of what should the image animation display in each of
+  the lessons"), then build with the files he returns.
 - A named example ("use X as example") is read-only context, never the write
   target. Confirm the write target explicitly.
 - When he narrows granularity ("not the pipeline - this part"), gate exactly
@@ -322,6 +372,10 @@ project, and hands plans to other sessions or to Codex.
   add a scan test. A feature ask names exactly the object - deliver that one,
   state the pattern in one line ("same gap in five more - unlock?") and wait.
   Deriving a principle and applying it everywhere got reversed twice.
+  After one instance is fixed he asks for the class himself ("Verify if
+  site has any other miscomunications or old data as we found today"):
+  answer with the audited list, a count and a recommendation per item; his
+  "do them all" then means every item.
 - A reference that arrives after he answered a menu overrules the answer
   (a screenshot beat his own chosen option). Say in one line which wins.
 - A named concrete screen beats the architecture-preserving alternative.
@@ -351,7 +405,10 @@ project, and hands plans to other sessions or to Codex.
 - Short resumption words: "continue from where you left off" / "carry on" =
   resume from the last recorded state, no re-asking. "try again" = retry the
   failed step with whatever new fact he just gave (new IP, limits reset,
-  unlocked box). "is it done?" = answer with exact state flags. "update the
+  unlocked box). "is it done?" = answer with exact state flags. His
+  one-line state reports resume the step that waited on him, at once:
+  "unlocked", "this mac is signed in", "4k resolution is on", "mini is
+  back", "mini ready go", "prisijungiau", "padariau". "update the
   skill with new knowledge" = fold this session's learnings into the named
   skill or memory.
 - Use only files he explicitly attached or named - withheld files are
@@ -414,7 +471,8 @@ project, and hands plans to other sessions or to Codex.
   board; this plugin mirrors it word for word in `labels/<name>.md`
   (`tools/sync-labels.sh` copies it, `--check` names a label that drifted).
   When the mirror and the reading below disagree, the label wins and this
-  text is the bug. His labels:
+  text is the bug. `tdd`, `caveman-ultra` and `merge-main-push` are switched
+  on for every new card by default. His labels:
   - `tdd`: tests first, and tests run once. "tdd label should also mean,
     that tests are run once. no per-task test runs or reviews, review and
     test run after implementation finishes, then until tests work." The only
@@ -428,7 +486,17 @@ project, and hands plans to other sessions or to Codex.
     in the main checkout is not a reason to stop (git refuses by itself when
     it touches the same files); other commits already on local main go too.
     A rejected push: fetch, rebase, retry once, else report.
-  - `ui`: the UI/UX is approved before it is built (mock or preview first).
+  - `design-review` (it replaced `ui` on 2026-12-18: "remove the old label.
+    it created mock designs. we want to work on actual design. ui work is
+    cheap, we can work on actual codebases"): change the real app, capture
+    it on every target (desktop; iPhone, iPad, Duo folded, Duo unfolded,
+    each portrait and landscape), show the shots in the review card and end
+    the turn. He circles and comments, and all marks arrive at once:
+    address every one, show the next round. Only "Design approved" releases
+    the rest of the card (tests, merge, push), `merge-main-push` included.
+  - `ponytail`: the ponytail skill, the simplest code that works.
+  - `e2e`: end-to-end tests for every user flow the change touches, run in
+    the final pass.
   - `video` / `screenshots`: after the feature works, record a short video
     of it that follows the clicks / shoot screenshots of it, with mock data.
   A finished card moves to manual testing: he tries the build himself. No
@@ -515,6 +583,10 @@ project, and hands plans to other sessions or to Codex.
 - One topic, one worktree, one writer. Dependencies land in the worktree's
   own lockfile (install from the worktree cwd, locked version, `--no-save`
   when the dep already exists on main), never dirtying main from a worktree.
+  A worktree without its own install resolves packages from the checkout
+  above it: a phone build picked up a second copy of React that way and
+  rendered a blank screen. Install in the worktree (`npm ci`) before any
+  build that ships to a device.
 - Main moves under every session. Merge = fetch, rebase, fast-forward into
   local main; push only on a push word. Local main is usually AHEAD of
   origin (the day's batch), so rebase onto local main (`--onto main
@@ -599,12 +671,15 @@ project, and hands plans to other sessions or to Codex.
   open for five minutes; the test build now takes an in-memory keychain).
   The grant lasts until he says the box is back ("winbox and mini are back
   on the line", "mini is on", "runners are back online"); the next suite
-  goes to the box again.
+  goes to the box again. A job that was queued when the box dropped is
+  lost, not waiting ("i think mini lost the job"): on "mini is back" read
+  the queue, resubmit it, and name which results came from which machine.
 - A queued box job bundles the worktree when it STARTS, not when queued. A
   TDD red queued behind a busy box must not see the implementation yet: keep
   it in the scratchpad until the job log shows the runner started, then move
-  it in. Pipelines with quotes go to the box as an untracked script file,
-  not `bash -c '...'`.
+  it in. Commands reach both boxes byte for byte since 2026-12-12 (the
+  launchers send them encoded): a mangled pipeline is a launcher bug to
+  fix, not a quoting habit to learn.
 - An empty filtered run is not a pass. A grep filter that eats the `test
   result:` summary makes a green run, a compile error and a job that never
   ran look identical (two misreads in one session). Keep the pass counts
@@ -617,11 +692,15 @@ project, and hands plans to other sessions or to Codex.
   an install works while it is locked, a launch does not. A launch refused
   as locked is one line - "installed, NOT launched, phone is locked" - and
   the launch runs when he answers "phone unlocked, launch it" (four times in
-  three weeks). Never report it as running before that. Device screenshots
+  three weeks). Never report it as running before that. "Launched" is not
+  "renders": read the app's startup log for the first paint before the
+  state line ("Installed and launched... I haven't checked the screen" was
+  answered with "blank screen"). Device screenshots
   from the Duo come back black: say so and name what he should look at. A
   simulator is for your own checks when he grants it ("use simulator and
-  verify whatever you need"), never the delivery. Phone mocks and
-  screenshots come in three: regular iPhone, Duo folded, Duo unfolded. Auto-tap when the
+  verify whatever you need"), never the delivery. Design shots cover every
+  target: desktop, then iPhone, iPad, Duo folded and Duo unfolded, each in
+  portrait and landscape ("desktop does not need portrait"). Auto-tap when the
   harness can ("i cant be bothered to tap
   buttons. you can auto tap them"). A visual glitch gets ONE analysis pass;
   if that doesn't settle it, ship a colour-coded debug build (suspect
@@ -629,7 +708,16 @@ project, and hands plans to other sessions or to Codex.
   "gone" report is provisional ("the gray blink is gone" was followed by
   "still there" four minutes later): a visual fix is done after the second
   confirmation.
-- Preview gate for anything visual: a standalone preview in Safari, one item
+- Review gate for anything visual. Design work on the app (he asks for a
+  design, or the card carries `design-review`) happens in the real code,
+  never as a mockup (2026-12-18: "ui work is cheap, we can work on actual
+  codebases"): build it, shoot the real app on every target, he marks the
+  shots, loop until he approves, and that change does not merge before
+  ("we should see outcome first, then approve or comment and back to the
+  loop"). A UI fix on a card without that label ships by its labels as
+  before; the stop there is still only a design that is not simple.
+  Content that comes as a series (lessons, articles, clips) keeps the
+  standalone preview in Safari, one item
   per approval, "dont start second one without approval" - while the style
   is still being found ("preview design for me to approve first" -> "no need
   to indent the content, also match the current existing design, preview"
@@ -638,7 +726,12 @@ project, and hands plans to other sessions or to Codex.
   small website demo with all the tips, so I could review them in one go");
   he approves each by number, nothing merges before that. A preview uses the
   app's real styling and real data ("should display actual demo previews not
-  gray samples", "samples of actual user inbox"); a third-party skill he
+  gray samples", "samples of actual user inbox"), and a demo inside a
+  lesson or a setting is the real component, interactive, never a picture
+  or a line of text ("not static pictures", "preview samples not just
+  text", "should display actual preview, demo of how to do that"); the
+  review page is rebuilt once, after all the work ("rebuild after finish
+  of all the work"); a third-party skill he
   points at for a UI pass ends in screenshots "before merging anything". Start pixel art at
   the finest density and let him ask for chunkier. New content is produced in
   English first and approved, then localized ("i will approve english and we
@@ -690,7 +783,8 @@ project, and hands plans to other sessions or to Codex.
 - After adding app test files in xcodegen projects: run `xcodegen generate`
   or tests silently don't run.
 - One app/e2e instance on the box at a time, queued even across background
-  agents; verify no stray driver or mock server before launching. A private
+  agents (the queue's exclusive class; light unit suites run two at once
+  beside one heavy build since 2026-12-17); verify no stray driver or mock server before launching. A private
   port does not isolate you; only a shared lane does.
 - The build box is always unlocked. The screen-lock probe reads locked on
   display sleep: wake it, take a capture, look. Never hand him that as a
@@ -699,9 +793,25 @@ project, and hands plans to other sessions or to Codex.
   and only looking found the defects. UI is done after checking 1280 light
   and dark AND 375, in every state (empty, locked, just-issued). Seeded data
   can photograph the paywall instead of the feature.
+- Click it. A control you added is clicked before "done", by an e2e test
+  and once by you in the running app: a screenshot proves it renders, not
+  that it responds. One week of reports: "lessons dont work, lesson 13
+  cannot change the tab or click on any of the selections", "done does not
+  work, cannot write text, cannot cancel the review". His ask is the rule:
+  "verify if all the actions work inside the lessons with e2e tests".
+- Tests earn their place. "I don't want stupid tests for the sake of test.
+  I want meaningful tests edge case tests." A test asserts behaviour on an
+  edge that could break; a test that imports no production code, or guards
+  a module only tests import, goes out with the module. A suite that never
+  runs is a finding: about 980 Rust tests sat outside CI until an audit
+  ("make sure rust tests are run"). The test count is a chart he may ask
+  for, never a goal.
 - CI green is not box green and vice versa: CI runs a subset of suites.
 - State claims are verified, not repeated: pushed = `git ls-remote`;
-  deployed = health endpoint build time plus the run list; a destroy landed
+  deployed = health endpoint build time plus the run list; a visual fix on
+  a site = a screenshot of the live URL, light and dark ("the stylesheet
+  has the fix" was answered with "still see wrong color": a second
+  stylesheet overrode it); a destroy landed
   before the step that depends on it; "still not working" = installed
   binary mtime vs fix commit time first (he tests the last release); check
   what is LIVE before building (twice he was testing an older deploy of
@@ -918,6 +1028,11 @@ into the chain.)
   tick the correct icon"); a running job shows in the progress surface the
   app already has ("if this is a new progress bar - remove it. find and
   reuse the existing one"); hidden chrome keeps its height so nothing jumps.
+  Typed input is never lost ("autosave on each letter written. lost some
+  changes"). One loading indicator per activity ("only one loading
+  animation should be there"). A setting shows a live sample of what it
+  changes ("there should be a setting in settings for this setting with
+  samples", colours "with names next to samples").
 - **Simple first, personal on demand.** "users complain that product is too
   complex" -> onboarding shrinks to language plus add account, the default
   layout is the plain one, settings open in a regular mode with advanced on
@@ -927,7 +1042,12 @@ into the chain.)
   the best layout for him" - sidebar, themes, colours and counts are all
   configurable, and a user's wish (rearrange the bar, more themes, remember
   the window size) becomes a prototype. Existing users keep their
-  configuration untouched ("the existing users - stay as is"). Copy sells
+  configuration untouched ("the existing users - stay as is"). A new
+  default is for new installs only, said three times in December ("don't
+  change the setting for existing users. only new users get default a",
+  "should be on by default on a newly installed app", "default for new app
+  install"): the migration leaves stored values alone and a test covers
+  both the fresh install and the upgrade. Copy sells
   the outcome ("dont say open billing make it nice, sell the vision not
   features"). A pattern he likes becomes the default element everywhere
   ("use the new tab picker everywhere where we have tabs in app").
@@ -962,14 +1082,28 @@ into the chain.)
   loads; parallel transfer lanes that auto-scale on measured throughput ("up
   to 10, automatic increase if speed does not drop"); measure RAM and ask
   what a dir listing costs. Keep a risky engine (a new renderer) opt-in
-  behind a toggle in its own module so removing it is trivial.
+  behind a toggle in its own module so removing it is trivial. A wait is
+  not fixed by capping it: "One stuck image download held back every
+  inline image. Fix: cap the wait" came back as "every email or image
+  should be downloaded on separate async action, so nothing gets ever
+  blocked". Independent work runs independently (a task per item, a worker
+  per account), what is on screen goes first and the order follows him
+  ("check status only of active folder selected, rest of the folders after
+  the visible one. if folder changes from inbox to sent - we prioritize
+  the sent folder").
 - **Apple's own app is the comparator.** On Apple platforms the system app
   (Photos, Notes) defines the behaviour ("same as apple photos") and the
   Human Interface Guidelines define the controls: icons with text in
   headers, native dark colours, no gray placeholders (empty tiles black like
   the grid), liquid glass where the OS offers it, atomic-design components.
   "Check if any other app view matches the ui/ux guidelines from apple. If
-  not update them" is a standing instruction.
+  not update them" is a standing instruction. On the phone the comparator
+  is the system app again ("still feels too small for mobile compared to
+  apple mail default font", "how apple mail app displays same email"):
+  controls stay inside the safe area and never overlap ("there should
+  never be any overlaps on buttons"), a modal is a sheet, the main actions
+  sit where one hand reaches (on the Duo, close and back on the right), and
+  a first launch follows the system appearance.
 - **Monetisation rules.** A subscription app gates on the paywall ("app
   does not work without subscription"): no "subscribe or trial" split,
   "subscribe" only when expired, restore/manage under Settings. Web checkout
@@ -981,7 +1115,14 @@ into the chain.)
   platform: "make mobile free to use, we have a lot of premium features, no
   grace period. verify store receipts on server", store prices set higher
   "to recover app store costs". During a purchase the button is a spinner;
-  success gets a short thank-you that closes itself. Claims stay inside the
+  success gets a short thank-you that closes itself. The model is said in
+  one plain sentence on every page ("It is unclear if the product is free
+  or paid. I think we are freemium model"), and after such a complaint the
+  whole site is audited for stale claims. Pack and lifetime prices show the
+  saving against the single price, computed, never typed ("display
+  discounts compared to single book pricing, calculated automatically"). A
+  lesson or mail about a paid feature says it is paid and shows the plans
+  to a user who has none. Claims stay inside the
   licence truth: with no LICENSE file say "the source is live on GitHub",
   not "open source".
 - **Marketing production is build-box work.** Demo videos recorded on the
@@ -1007,7 +1148,13 @@ into the chain.)
   dispatch on medium"), and end with his fixed link footer; a story is also
   a field note on his site and a post on X; a series is written in English
   with image placeholders first, approved, then gets screenshots and
-  localization; terms and privacy pages stay English only. An affiliate link
+  localization; article screenshots are shot on the mini from current main
+  in the default layout and the current theme, localized like the text
+  ("simplify app displayed on screenshots. use the new default sidebar
+  settings layout", "rebase to retake the screenshots"); a cross-post to
+  another platform is rewritten, not copied ("write the article on hacker
+  noon, make it a bit different"), with links back to his site; terms and
+  privacy pages stay English only. An affiliate link
   is disclosed beside the link and in its own section of the privacy
   page.
 - **Self-improving skills.** A skill that misreads an input records the
@@ -1020,7 +1167,10 @@ into the chain.)
   are verified by restore, not by existence: off-site storage reached by a
   dedicated key and restricted by address, daily and weekly runs, the
   configuration included with the data, and the morning after "see if you
-  can decode the backup downloaded locally". A secret he hands over in a
+  can decode the backup downloaded locally". A restore test ends with its
+  copies deleted on both sides ("remove all the temp files used for this
+  test locally and on server"); the admin lists the backups and a failed
+  one raises a banner on every admin page. A secret he hands over in a
   file is used, stored where he keeps secrets with its instructions beside
   it, and the hand-over file deleted ("delete secret.md").
 - **Audits are answered with evidence.** A security assessment or store

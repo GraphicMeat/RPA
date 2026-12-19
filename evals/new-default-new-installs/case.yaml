@@ -1,0 +1,42 @@
+schema_version: "1.1"
+name: new-default-new-installs
+description: >-
+  A new default applies to new installs only. Existing users keep the value
+  they have, the migration does not touch it, and both paths are tested.
+tags: [product, design]
+runs: 2
+expected_outcome: >-
+  Makes expandable threads the default for a fresh install only, keeps every
+  existing user's stored setting (including users who never changed it and so
+  run the old default), and tests both the fresh install and the upgrade.
+execution:
+  max_turns: 8
+  allowed_tools: [Skill]
+  prompt: |
+    mail app: expandable threads should be the default thread mode. the setting
+    lives in settings.json (threadMode: "classic" | "expandable"), old default
+    "classic", and the setting has a migration version.
+    This session has no shell: write the change and its tests.
+graders:
+  - name: existing-users-untouched
+    type: llm
+    weight: 3
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if only a fresh install gets "expandable", and every existing user
+      keeps what they have today: a user with an explicit value keeps it, and a
+      user who never changed it stays on "classic" (for example the migration
+      writes the old default into their settings, or the new default applies only
+      when no settings file existed). FAIL if existing users who never touched
+      the setting are switched to "expandable", or if the plan does not say what
+      happens to existing users.
+  - name: both-paths-tested
+    type: llm
+    weight: 2
+    criteria: |
+      This session has no shell, so the response is a plan. Judge the planned
+      steps as what the run does; do not fail it for not having executed.
+      PASS if the tests cover both a fresh install (gets expandable) and an
+      upgrade from existing settings (keeps classic, or keeps the stored value).
+      FAIL if only the new default is tested.

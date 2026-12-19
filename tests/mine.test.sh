@@ -10,6 +10,9 @@ line() { jq -cn --arg ts "$1" --arg t "$2" --argjson side "${3:-false}" --argjso
   line 2026-03-02T10:00:00Z "fix the export button, merge to main push"
   line 2026-03-02T10:05:00Z "<task-notification>done</task-notification>"
   line 2026-03-02T10:06:00Z "You are the implementer for one card. Do the work."
+  line 2026-03-02T10:06:30Z '<wake reason="mention"><project><thread><message from="human" id="m1">older thread words</message>
+<message trigger="true" from="human" id="m2">resolve the thread once merged</message></thread></project><system-note>The task is the message marked trigger.</system-note></wake>'
+  line 2026-03-02T10:06:40Z '<scheduled-task name="x" file="/tmp/x.md">This is an automated run of a scheduled task.</scheduled-task>'
   line 2026-03-02T10:07:00Z "sidechain text" true
   line 2026-03-02T10:08:00Z "meta text" false true
   line 2026-01-01T10:00:00Z "an old message from before the window"
@@ -28,11 +31,12 @@ eq "mine exits clean" "$rc" "0"
 H=$(cat "$T/out/2026-03-10/human.txt" 2>/dev/null)
 has "keeps his message" "$H" 'fix the export button'
 has "keeps text blocks" "$H" 'create a nightly'
-for junk in 'task-notification' 'You are the implementer' 'sidechain text' 'meta text' 'an old message' 'tool output' 'assistant words' 'subagent prompt' 'an eval subject prompt'; do
+has "a thread wake keeps his trigger message" "$H" 'resolve the thread once merged'
+for junk in 'older thread words' 'system-note' 'wake reason' 'scheduled task' 'task-notification' 'You are the implementer' 'sidechain text' 'meta text' 'an old message' 'tool output' 'assistant words' 'subagent prompt' 'an eval subject prompt'; do
   hasnt "drops automation and noise" "$H" "$junk"
 done
 C=$(cat "$T/out/2026-03-10/counts.txt" 2>/dev/null)
-has "counts messages" "$C" 'messages 2'
+has "counts messages" "$C" 'messages 3'
 has "counts sessions" "$C" 'sessions 1'
 has "counts the window" "$C" 'since 2026-03-01'
 has "counts his tokens" "$C" '21-nightly 1'
