@@ -7,6 +7,9 @@
 ^<local-command
 ^<side-sessions-event
 ^<ci-monitor-event
+^<scheduled-task
+^Another Claude session sent a message
+^Base directory for this skill
 ^<bash-input
 ^<bash-stdout
 ^\[SYSTEM NOTIFICATION

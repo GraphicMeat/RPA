@@ -3,7 +3,7 @@
 # labels/ in this plugin mirrors those texts so the doctrine can point at the wording instead of
 # restating it. Only the board's seed labels (id seed-*) are mirrored: a label he adds by hand may
 # hold private text and never enters this repo.
-#   tools/sync-labels.sh            copy the board's seed labels into labels/
+#   tools/sync-labels.sh            copy the board's seed labels into labels/, remove the ones it dropped
 #   tools/sync-labels.sh --check    exit 1 and name each label whose text differs (writes nothing)
 #   --store <store.json>  the board's store (default ~/.harness/board/store.json)
 #   --dir <folder>        where the mirror lives (default labels/ beside this script)
@@ -32,6 +32,18 @@ for n in $names; do
     fi
   else
     printf '%s\n' "$text" > "$DIR/$n.md"; echo "wrote labels/$n.md"
+  fi
+done
+# A label he removed from the board must not live on here as doctrine.
+for f in "$DIR"/*.md; do
+  [ -f "$f" ] || continue
+  n=$(basename "$f" .md)
+  printf '%s\n' "$names" | grep -qx -- "$n" && continue
+  if [ "$CHECK" -eq 1 ]; then
+    echo "STALE $n: the board has no such seed label any more (run tools/sync-labels.sh, then drop the doctrine's reading of it)"
+    rc=1
+  else
+    rm -f "$f"; echo "removed labels/$n.md"
   fi
 done
 [ "$CHECK" -eq 1 ] && [ "$rc" -eq 0 ] && echo "labels in sync with the board"

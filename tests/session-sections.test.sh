@@ -23,7 +23,7 @@ done
 o=$(run "$T/empty")
 has "unknown project gets mobile" "$o" "$MOBILE"
 has "unknown project gets web" "$o" "$WEB"
-hasnt "unknown project gets no profile extras" "$o" 'three sizes'
+hasnt "unknown project gets no profile extras" "$o" 'no overlapping controls'
 hasnt "unknown project gets no profile extras" "$o" 'paid subscriptions'
 hasnt "section tags never reach the output" "$o" '[apple]'
 hasnt "section tags never reach the output" "$o" '[web]'
@@ -33,7 +33,7 @@ o=$(run "$T/apple")
 has "apple project keeps mobile" "$o" "$MOBILE"
 hasnt "apple project drops websites" "$o" "$WEB"
 hasnt "apple project drops the ad pixel" "$o" "$PIXEL"
-has "apple project gets its extras" "$o" 'three sizes'
+has "apple project gets its extras" "$o" 'no overlapping controls'
 
 o=$(run "$T/web")
 has "web project keeps websites" "$o" "$WEB"
@@ -58,6 +58,11 @@ has "CLAUDE_PROJECT_DIR beats the working dir" "$o" "$MOBILE"
 o=$(cd "$T/web" && env -u CLAUDE_PROJECT_DIR -u RPA_PROJECT_DIR bash "$HOOK")
 has "falls back to the working dir" "$o" "$WEB"
 
+o=$(run "$T/core")
+has "core: a known issue is owned" "$o" 'known issue'
+has "core: design happens in the real code" "$o" 'no mockups'
+has "core: new controls are clicked" "$o" 'click every new control'
+hasnt "core: mock-first is retired" "$o" 'approval before build'
 s=$(bash "$ROOT/hooks/check-size.sh" 2>&1); rc=$?
 eq "check-size passes" "$rc" "0"
 for p in all apple web core; do has "check-size measures profile $p" "$s" "$p"; done

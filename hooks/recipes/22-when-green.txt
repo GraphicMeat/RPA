@@ -1,2 +1,2 @@
-match: (when|on|once|if|after) (it is |it.s |all |ci is |ci |tests are |everything is )?green
-- "when green" / "on green": wait for the run, then do the rest of the chain without another ask. Red = fix every failure in one pass, rerun once, then the chain.
+match: (when|on|once|if|after) (it is |it.s |all |ci is |ci |tests are |everything is )?green|(on|after|upon|once) (a )?(successful )?finish(ed)?([ ,.!]|$)|when (you.re |you are |it.s |it is )?(done|finished)([ ,.!]|$)
+- "when green" / "on finish": the rest of the chain is approved now, to run later (merge, push, launch, localize - whatever he listed). Finish and verify, wait for the run, then do the chain without another ask. Red = fix every failure in one pass, rerun once, then the chain.

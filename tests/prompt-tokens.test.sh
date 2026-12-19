@@ -38,6 +38,27 @@ has "verify token" "$(say 'opus agent, fable verify')" 'separate'
 has "all recommended" "$(say 'all recommended answers')" 'recommended'
 has "state question" "$(say 'is this merged?')" 'ls-remote'
 has "overnight job" "$(say 'record all clips on the mini, let it run overnight')" 'survives'
+has "on finish = chain approved in advance" "$(say 'fix the chevron, merge to main push on finish')" 'without another ask'
+has "on finish covers any step" "$(say 'launch on duo on finish')" 'without another ask'
+has "after finish" "$(say 'after finish create a small demo page with all the tips')" 'without another ask'
+has "box back" "$(say 'mini is back')" 'resubmit'
+has "box back: runners" "$(say 'runners are back online')" 'resubmit'
+has "box back: reachable" "$(say 'mini is reachable')" 'resubmit'
+eq "a back button is not the box" "$(say 'the back button overlaps the close button on the inbox')" ""
+eq "a box on the page is not the build box" "$(say 'the mailbox is back in the sidebar list')" ""
+has "device named by its owner" "$(say 'install on annas iphone')" 'devicectl'
+has "device: first paint" "$(say 'launch on duo')" 'first paint'
+has "state question about a feature" "$(say 'is onboarding merged?')" 'ls-remote'
+has "unpushed sweep" "$(say 'merge to main push, do we have any more unpushed work?')" 'git worktree list'
+eq "a statement is not a state question" "$(say 'the sync is not done until the folder list loads')" ""
+has "do them all" "$(say 'do them all')" 'every listed item'
+has "do both" "$(say 'Yes, do both')" 'every listed item'
+has "people complain" "$(say 'People are complaining about free forever on the pricing page')" 'reply'
+has "user thinks" "$(say 'User thinks sign in codes are for multiple accounts')" 'reply'
+o=$(say "github actions quota hit 2000/2000 again mid-month")
+has "ci quota: measure" "$o" 'per repo'
+has "ci quota: mechanism" "$o" 'self-hosted'
+hasnt "no minutes + deploy from this mac is only the manual deploy" "$(say 'push and deploy from this mac, we have no gh minutes left')" 'self-hosted'
 eq "release notes are not a release" "$(say 'write the release notes for the site')" ""
 eq "a question about the nightly is not a dispatch" "$(say 'why did the nightly fail on linux')" ""
 eq "push notifications are not a push" "$(say 'add push notifications to the settings screen')" ""
@@ -51,7 +72,7 @@ pad=$(printf 'log line with nothing in it %.0s' $(seq 1 60))
 eq "token deep inside a long paste is ignored" "$(say "$pad nightly build failed here $pad")" ""
 has "token trailing a long paste still counts" "$(say "$pad $pad users complain, merge to main push")" 'push origin main'
 
-all=$(say "release, nightly, merge to main push when green, tdd, run on this machine, users complain, install on iphone duo, deploy manually, consult with fable, fable verify, all recommended, is this merged, overnight")
+all=$(say "release, nightly, merge to main push when green, tdd, run on this machine, users complain, install on iphone duo, deploy manually, consult with fable, fable verify, all recommended, is this merged, overnight, mini is back, gh minutes quota")
 n=$(printf '%s' "$all" | wc -m | tr -d ' '); b=$(printf '%s' "$all" | wc -c | tr -d ' ')
 if [ "$n" -gt 0 ] && [ "$n" -lt 9900 ]; then ok; else bad "all recipes together must be 1..9899 chars, got $n"; fi
 eq "output is ASCII" "$b" "$n"

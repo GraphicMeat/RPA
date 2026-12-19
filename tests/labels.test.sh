@@ -3,7 +3,7 @@
 . "$(dirname "$0")/lib.sh"
 SYNC="$ROOT/tools/sync-labels.sh"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-for n in tdd caveman-ultra merge-main-push ui video screenshots; do
+for n in tdd caveman-ultra merge-main-push video screenshots ponytail e2e design-review; do
   isfile "$ROOT/labels/$n.md"
   [ -s "$ROOT/labels/$n.md" ] && ok || bad "labels/$n.md is empty"
 done
@@ -27,6 +27,13 @@ o=$(run --check --store "$T/store.json" --dir "$T/labels"); rc=$?
 eq "check fails on drift" "$rc" "1"
 has "check names the drifted label" "$o" 'tdd'
 eq "check does not rewrite" "$(cat "$T/labels/tdd.md" 2>/dev/null)" "Tests first."
+store "Tests first."; run --store "$T/store.json" --dir "$T/labels" >/dev/null
+echo "old text" > "$T/labels/gone.md"
+o=$(run --check --store "$T/store.json" --dir "$T/labels"); rc=$?
+eq "check fails on a mirrored label the board dropped" "$rc" "1"
+has "check names the dropped label" "$o" 'STALE gone'
+run --store "$T/store.json" --dir "$T/labels" >/dev/null
+[ ! -e "$T/labels/gone.md" ] && ok || bad "sync must remove a label the board dropped"
 o=$(run --check --store "$T/nope.json" --dir "$T/labels"); rc=$?
 eq "no board on this machine is not a failure" "$rc" "0"
 has "no board is said" "$o" 'no board store'
@@ -39,5 +46,9 @@ for cmd in 'git rebase main' 'merge --ff-only' 'push origin main'; do
   has "push recipe has the label's command" "$(cat "$ROOT"/hooks/recipes/*push*.txt 2>/dev/null)" "$cmd"
 done
 has "doctrine points at labels/" "$(cat "$ROOT/skills/rpa/SKILL.md")" 'labels/'
+[ ! -e "$ROOT/labels/ui.md" ] && ok || bad "the ui label was removed from the board on 2026-12-18"
+D=$(cat "$ROOT/skills/rpa/SKILL.md")
+for n in design-review ponytail e2e; do has "doctrine reads the $n label" "$D" "\`$n\`"; done
+hasnt "doctrine no longer reads the ui label" "$D" '- `ui`:'
 hasnt "no address in label text" "$(cat "$ROOT"/labels/*.md 2>/dev/null)" '@'
 finish

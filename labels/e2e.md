@@ -1,0 +1,1 @@
+Write end-to-end tests for every user flow this change touches, using the project's existing e2e tool (add the project's usual one if it has none). They run in the final test pass with the rest of the suite.

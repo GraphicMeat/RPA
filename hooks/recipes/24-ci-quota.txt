@@ -1,0 +1,3 @@
+match: (gh|github|ci|actions) (actions )?(minutes|quota)|out of (ci |gh )?minutes|no (gh |ci )?minutes left
+unless: from this mac|manually|by hand
+- CI quota out: measure first (billing usage per repo and SKU; public-repo minutes are free, so the private repos burn it). Then remove the hosted minutes with a mechanism: self-hosted runners on the idle boxes, or the server itself runs tests and the sandbox build when it receives a push, newest push only. Never "push less" and never a bigger plan. Prove it: watch a test push build, re-read the usage.
