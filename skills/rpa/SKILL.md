@@ -519,6 +519,13 @@ project, and hands plans to other sessions or to Codex.
   for approval before changing anything".
 - He delegates judgment calls when the agent has more context - make the
   reasoned pick, don't bounce the decision back.
+- The push rule is a mechanism since 1.8.0, not a memory: the plugin's
+  `hooks/push-guard.sh` denies `git push` unless he typed a push word in
+  this session (typed, or the button he picked on the wrap-up question) or
+  the card carries `merge-main-push`; his last word on it
+  wins ("dont push yet" closes it again). A denial is an answer, not a
+  puzzle: no rewording, no other route to the remote; report "merged to
+  local main, NOT pushed, N ahead" and stop.
 - Hard edges regardless of momentum: never push, publish, or expose identity
   unprompted (the prompts are: push, merge push, release, deploy, publish;
   "merge to main" alone is not one).
@@ -753,6 +760,15 @@ project, and hands plans to other sessions or to Codex.
   the suite, and plays the feature. Verification must prove the mechanism
   (socket exists before the app reopens; launchd owns it), not just the
   symptom's absence.
+- A fix ends in a receipt, not a claim. `tools/proof.sh` of this plugin (the
+  recipe for a fix prints its path): `start "<the bug in his words>"`,
+  `before "<steps>" -- '<command>'` on the OLD code, fix, `after`, `done
+  --not-checked "<what was not tried>"`. A before that already passes is
+  refused as vacuous; `done` is refused when a try still fails or the code
+  changed since `after`. The receipt (tried / before / after, changed
+  files, not checked, the commands) goes under the state line. A box suite
+  is the command (`anyjob ...`); what only eyes can judge gets a before and
+  an after screenshot instead.
 - Verify fixes by mutation where possible: revert the fix and prove a test
   fails. Adjacency is not coverage. A low-rate flake is the hard case: N
   straight green runs prove little (20 greens on a 1-in-30 flake is a coin

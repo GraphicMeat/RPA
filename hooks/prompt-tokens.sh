@@ -34,4 +34,6 @@ for f in "$DIR"/*.txt; do
 "
 done
 [ -n "$out" ] || exit 0
+# A recipe names a script of this plugin as @RPA@/<path>: the session has no other way to find it.
+out=${out//@RPA@/$(cd "$(dirname "$0")/.." && pwd)}
 printf 'RPA recipes for the tokens in this message. Each applies only where the token is his instruction here, not a word inside quoted or pasted material:\n%s' "$out"

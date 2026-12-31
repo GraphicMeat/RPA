@@ -1,0 +1,3 @@
+match: (^|[^a-z])(fix|bugs?|broken)([^a-z]|$)|(not|n.{0,3}t|stopped|stops) work
+unless: fix (all |the |those |these )?(failures|failing|leftovers|findings|tests|ci|conflicts?|lint|warnings)
+- a bug fix ends in a receipt, not a claim: `@RPA@/tools/proof.sh start "<the bug in his words>"`; `before "<steps>" [--expect "<right text>"] -- '<command>'` on the OLD code (it must fail because of this bug; a box suite is the anyjob line); fix the cause; `after` reruns the same commands; `done --not-checked "<what was not tried>"` and paste the receipt under the state line. A bug only eyes can see gets a before and an after screenshot instead.

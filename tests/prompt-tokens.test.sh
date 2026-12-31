@@ -63,6 +63,16 @@ eq "release notes are not a release" "$(say 'write the release notes for the sit
 eq "a question about the nightly is not a dispatch" "$(say 'why did the nightly fail on linux')" ""
 eq "push notifications are not a push" "$(say 'add push notifications to the settings screen')" ""
 
+o=$(say "the coupon on the cart page adds money instead of taking it off, fix")
+has "a bug fix ends in a receipt" "$o" 'proof.sh'
+has "the receipt recipe names the real script path" "$o" "$ROOT/tools/proof.sh"
+has "the receipt recipe names what was not checked" "$o" 'not-checked'
+has "sync is broken" "$(say 'sync is broken on windows')" 'proof.sh'
+has "bugs, plural" "$(say 'two bugs in the cart')" 'proof.sh'
+has "does not work" "$(say 'done does not work, cannot write text')" 'proof.sh'
+hasnt "fixing test failures is not a bug report" "$(say 'fix all failures, merge push when green')" 'proof.sh'
+hasnt "a prefix is not the word" "$(say 'add a prefix to the fixture names')" 'proof.sh'
+
 eq "no token, no output" "$(say 'what is the difference between let and var')" ""
 eq "empty stdin is quiet" "$(ask '')" ""
 eq "broken json is quiet" "$(ask '{not json')" ""

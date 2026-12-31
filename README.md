@@ -17,18 +17,20 @@ Distilled from real development history across MailVault, MeatPad, PhotoBooks, C
 │   ├── session-start.sh    # Injects the compact doctrine every session, by project profile
 │   ├── prompt-tokens.sh    # Injects the recipe for a directive token when it is typed
 │   ├── recipes/            # One file per token: match regex + recipe
+│   ├── push-guard.sh       # Denies `git push` without a push word from him or a merge-main-push card
 │   └── check-size.sh       # Budget guard for every hook profile
 ├── labels/                 # Board label texts, mirrored word for word
 ├── skills/
 │   └── rpa/
 │       └── SKILL.md        # Full playbook (/rpa)
 ├── tests/                  # Shell tests for hooks and tools (tests/run.sh)
-└── tools/                  # Label mirror, eval report and lint, transcript mining
+└── tools/                  # Fix receipt (proof.sh), label mirror, eval report and lint, transcript mining
 ```
 
 ## How the doctrine reaches a session
 
-- **Session start**: `hooks/session-start.sh` injects the compact doctrine. A
+- **Session start**, and again after `/clear` and after a compaction (the
+  summary drops the hook text): `hooks/session-start.sh` injects the compact doctrine. A
   line tagged `[apple]` or `[web]` is emitted only in a project that has that
   surface (an Xcode project or Swift package; a site config, sitemap or
   `index.html`). A project with exactly one surface also gets that surface's
@@ -41,13 +43,41 @@ Distilled from real development history across MailVault, MeatPad, PhotoBooks, C
   `hooks/recipes/`. The session hook is full, so a new rule that belongs to a
   token goes there instead of evicting an old one. Only the first and last 300
   characters of a long message are read: the middle is pasted material.
+- **Before each shell command**: `hooks/push-guard.sh` denies `git push`
+  unless he typed a push word in this session (the last message that speaks
+  about pushing decides; the button he picks on the wrap-up question and a
+  project thread's human messages count) or the session is a board card with
+  `merge-main-push` (read from the board's record under `~/.paseo/agents`).
+  A session run by a project coordinator is outside it. A backstop for the plain case, not a sandbox: a push hidden in quotes
+  (`bash -c '...'`) is not seen, a question about pushing counts as a push
+  word, and without `jq` or a readable transcript the push goes through.
 - **On demand**: the `/rpa` skill is the full playbook.
 
 Board label texts are not restated: `labels/` mirrors the board's seed labels
 (`tools/sync-labels.sh`, `--check` reports drift).
 
 ```bash
-tests/run.sh
+~/.claude/bin/anyjob bash tests/run.sh
+```
+
+The suite needs `jq` and a POSIX temp dir, so `.harness/project.json` pins
+it to a Mac runner (the Windows box ran it red for that reason alone).
+
+## Fix receipt
+
+`tools/proof.sh` turns "fixed" into something he can read: the command that
+shows the bug is recorded failing on the old code, rerun on the fix, and the
+receipt lists before, after, the changed files and what was not checked. It
+refuses a before that already passes, a receipt for code that changed since
+the last run, and one where no code changed at all. It cannot know whether
+`before` really ran on the old code: run it before you edit. The recipe for a fix (`hooks/recipes/53-proof.txt`)
+prints the script's path into the session.
+
+```bash
+tools/proof.sh start "the coupon adds money instead of taking it off"
+tools/proof.sh before "SAVE10 on a 50 cart" --expect "total 45" -- 'bash cart.sh'
+tools/proof.sh after
+tools/proof.sh done --not-checked "a real browser"
 ```
 
 ## Evals
@@ -62,6 +92,20 @@ claude plugin eval . --ablation none -j 4 --judge-model sonnet
 The default judge (haiku) misreads long technical answers: on the 2026-11-06
 runs it failed a merge sequence that contained no `git push` and a plan that
 had every SEO item it asked for. Sonnet as judge costs cents more per run.
+
+That command is the cheap regression run. What the plugin adds is a second
+question, answered against the same agent without it:
+
+```bash
+claude plugin eval . --ablation with-without -j 3 --judge-model sonnet --no-publish --json /tmp/abl.json
+tools/eval-report.sh --ablation /tmp/abl.json
+```
+
+It costs twice the run. 2026-12-31 on 1.7.0, one run per case, stopped by a
+$15 cap after 41 of 48 cases (39 scored): 20 lifted, 19 passed without the
+plugin too, mean delta 0.34. A NO LIFT case is a guard, not evidence for
+its rule; one run is noise, so confirm with `--case <name> --runs 4` before
+cutting anything.
 
 Doctrine changes follow TDD: add the failing case first, then change SKILL.md
 and the session hook until it passes, then rerun the whole suite.

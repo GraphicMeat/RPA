@@ -48,4 +48,23 @@ for c in consult-token wave-end-verification persist-long-job-output errors-self
   has "$c is tagged flaky" "$Y" 'flaky'
   has "$c runs four times" "$Y" 'runs: 4'
 done
+# Ablation: what the plugin adds per case, against the same agent without it.
+jq -n '{aggregates:{casesTotal:3, casesPassed:2, overallScore:0.8, meanDelta:0.3}, costUsd:2,
+  cases:[{name:"lifts",   arms:{with:[{passed:true}], without:[{passed:false}]}, aggregates:{score:1, scoreWithout:0.2, delta:0.8}},
+         {name:"no-lift", arms:{with:[{passed:true}], without:[{passed:true}]},  aggregates:{score:1, scoreWithout:1, delta:0}},
+         {name:"hurts",   arms:{with:[{passed:false}], without:[{passed:true}]}, aggregates:{score:0.4, scoreWithout:0.9, delta:-0.5}},
+         {name:"dead",    arms:{with:[{passed:false}], without:[{passed:false}]}, aggregates:{score:0, scoreWithout:0, delta:0}}]}' > "$T/abl.json"
+o=$(run "$REP" --ablation "$T/abl.json"); rc=$?
+eq "ablation report exits 0" "$rc" "0"
+has "ablation: a case the plugin lifts" "$o" 'lift    lifts'
+has "ablation: scores without and with" "$o" '0.2 -> 1'
+has "ablation: a case that passes without the plugin" "$o" 'NO LIFT no-lift'
+has "ablation: a case the plugin makes worse" "$o" 'WORSE   hurts'
+has "ablation: the mean" "$o" 'mean delta 0.3'
+has "ablation: counts" "$o" '1 of 4 cases lifted'
+has "ablation: a case that fails both ways is not a guard" "$o" 'FAILS   dead'
+eq "ablation: worst first" "$(printf '%s\n' "$o" | head -1 | cut -c1-5)" "WORSE"
+o=$(run "$REP" --ablation "$T/new.json"); rc=$?
+eq "a run with no baseline arm is refused" "$rc" "2"
+has "and it names the flag" "$o" 'with-without'
 finish

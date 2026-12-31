@@ -1,0 +1,5 @@
+{
+  "targets": {
+    "plugin": { "test": "bash tests/run.sh", "platforms": ["mac"] }
+  }
+}
