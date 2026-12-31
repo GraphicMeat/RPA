@@ -11,7 +11,7 @@ Distilled from real development history across MailVault, MeatPad, PhotoBooks, C
 ├── .claude-plugin/
 │   ├── plugin.json         # Plugin manifest
 │   └── marketplace.json    # Lets this repo be added as a marketplace
-├── evals/                  # Behavior evals, one case.yaml per rule
+├── evals/                  # Behavior evals, one case.yaml per rule (local, not in git)
 ├── hooks/
 │   ├── hooks.json
 │   ├── session-start.sh    # Injects the compact doctrine every session, by project profile
@@ -82,7 +82,8 @@ tools/proof.sh done --not-checked "a real browser"
 
 ## Evals
 
-Each rule that changed real outcomes has an eval case under `evals/`. Run them
+Each rule that changed real outcomes has an eval case under `evals/`. The
+cases stay on the author's machine and are not in this repository. Run them
 against this checkout:
 
 ```bash

@@ -37,6 +37,8 @@ eq "lint fails a bad case" "$rc" "1"
 has "lint: name must match the folder" "$o" 'name'
 has "lint: a flaky case needs 4 runs" "$o" 'runs'
 
+# The eval cases are local (not in git), so a box job has none: these run only where they exist.
+if [ -d "$ROOT/evals" ]; then
 o=$(run "$LINT" "$ROOT/evals"); rc=$?
 eq "the plugin's own cases pass the lint" "$rc" "0"
 P=$(cat "$ROOT/evals/persist-long-job-output/case.yaml")
@@ -48,6 +50,7 @@ for c in consult-token wave-end-verification persist-long-job-output errors-self
   has "$c is tagged flaky" "$Y" 'flaky'
   has "$c runs four times" "$Y" 'runs: 4'
 done
+fi
 # Ablation: what the plugin adds per case, against the same agent without it.
 jq -n '{aggregates:{casesTotal:3, casesPassed:2, overallScore:0.8, meanDelta:0.3}, costUsd:2,
   cases:[{name:"lifts",   arms:{with:[{passed:true}], without:[{passed:false}]}, aggregates:{score:1, scoreWithout:0.2, delta:0.8}},

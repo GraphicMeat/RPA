@@ -2,5 +2,5 @@
 .serena/
 # Planning docs stay local
 docs/
-# Eval runner output
-evals/results/
+# Eval cases and runner output stay on this machine
+evals/
